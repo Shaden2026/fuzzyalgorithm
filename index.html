@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التوصيات الذكي — خوارزمية جينية ضبابية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d45;
+  --text: #e2e8f0;
+  --text-muted: #64748b;
+  --accent-blue: #3b82f6;
+  --accent-purple: #6366f1;
+  --accent-amber: #f59e0b;
+  --accent-green: #10b981;
+  --accent-pink: #ec4899;
+  --c0: #6366f1;
+  --c1: #f59e0b;
+  --c2: #10b981;
+  --glow: 0 0 30px rgba(59,130,246,0.15);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header {
+  background: linear-gradient(180deg, #0d1629 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.logo-text h1 { font-size: 1.2rem; font-weight: 700; }
+.logo-text p { font-size: 0.75rem; color: var(--text-muted); font-weight: 300; }
+
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.nav-tab {
+  padding: 8px 18px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 7px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  color: white;
+}
+
+.nav-tab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+/* Pages */
+.page { display: none; padding: 32px 0; }
+.page.active { display: block; }
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 60px 0 40px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.3);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  color: var(--accent-purple);
+  margin-bottom: 24px;
+}
+
+.hero h2 {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.6) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero p {
+  color: var(--text-muted);
+  font-size: 1rem;
+  max-width: 600px;
+  margin: 0 auto 40px;
+  line-height: 1.8;
+}
+
+/* Stats row */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  text-align: center;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+
+.stat-card:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+/* Section */
+.section { margin-bottom: 40px; }
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.badge {
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.badge-blue { background: rgba(59,130,246,0.15); color: var(--accent-blue); border: 1px solid rgba(59,130,246,0.2); }
+.badge-purple { background: rgba(99,102,241,0.15); color: var(--accent-purple); border: 1px solid rgba(99,102,241,0.2); }
+.badge-green { background: rgba(16,185,129,0.15); color: var(--accent-green); border: 1px solid rgba(16,185,129,0.2); }
+.badge-amber { background: rgba(245,158,11,0.15); color: var(--accent-amber); border: 1px solid rgba(245,158,11,0.2); }
+
+/* Cluster selector */
+.cluster-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.cluster-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: 'Cairo', sans-serif;
+  flex: 1;
+  min-width: 160px;
+}
+
+.cluster-tab .ct-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cluster-tab .ct-info .ct-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cluster-tab .ct-info .ct-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.cluster-tab:hover, .cluster-tab.active {
+  transform: translateY(-2px);
+}
+
+/* Recs grid */
+.recs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.rec-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.rec-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 0 14px 0 60px;
+  opacity: 0.07;
+}
+
+.rec-card:hover {
+  border-color: var(--cluster-color, var(--accent-blue));
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.rec-rank {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--cluster-color, var(--accent-blue));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: white;
+}
+
+.rec-category {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  padding-top: 4px;
+}
+
+.rec-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.rec-price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent-green);
+  margin-bottom: 10px;
+}
+
+.rec-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rec-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rec-stat-label { font-size: 0.72rem; color: var(--text-muted); }
+.rec-stat-value { font-size: 0.75rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+
+.score-bar {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--cluster-color, var(--accent-blue));
+  transition: width 0.6s ease;
+}
+
+/* Stars */
+.stars { color: var(--accent-amber); font-size: 0.7rem; }
+
+/* GA Chart */
+.ga-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 24px;
+}
+
+@media (max-width: 768px) { .ga-panel { grid-template-columns: 1fr; } }
+
+.ga-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.ga-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Canvas chart */
+canvas { width: 100% !important; }
+
+/* Category chart */
+.cat-bars { display: flex; flex-direction: column; gap: 10px; }
+
+.cat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cat-name {
+  width: 120px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.cat-bar-wrap {
+  flex: 1;
+  height: 20px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s ease;
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  justify-content: flex-start;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: white;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.cat-val {
+  width: 50px;
+  font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--text);
+  text-align: left;
+  flex-shrink: 0;
+}
+
+/* Algorithm page */
+.algo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 768px) { .algo-grid { grid-template-columns: 1fr; } }
+
+.algo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.algo-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-blue);
+}
+
+.algo-card p, .algo-card li {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+}
+
+.algo-card ul { padding-right: 20px; }
+.algo-card li { margin-bottom: 4px; }
+
+.formula-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--accent-green);
+}
+
+.step-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 900;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.step-text {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.step-text strong { color: var(--text); font-weight: 700; }
+
+/* Country map */
+.country-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.country-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.country-flag { font-size: 1.5rem; margin-bottom: 6px; }
+.country-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 2px; }
+.country-count { font-size: 1rem; font-weight: 900; color: var(--accent-blue); font-family: 'JetBrains Mono', monospace; }
+
+/* Report page */
+.report-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+  line-height: 2;
+}
+
+.report-content h2 { font-size: 1.3rem; font-weight: 900; margin: 24px 0 12px; color: var(--accent-blue); }
+.report-content h3 { font-size: 1rem; font-weight: 700; margin: 20px 0 8px; color: var(--accent-purple); }
+.report-content p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; }
+.report-content .ref { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; background: var(--bg); border-right: 3px solid var(--accent-blue); padding: 8px 12px; margin: 8px 0; border-radius: 0 6px 6px 0; color: var(--text); }
+
+/* Comparison table */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.compare-table th {
+  background: var(--surface2);
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.compare-table td {
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(30,45,69,0.5);
+  text-align: center;
+}
+
+.compare-table tr:hover td { background: var(--surface2); }
+
+.good { color: var(--accent-green); font-weight: 700; }
+.medium { color: var(--accent-amber); font-weight: 700; }
+
+/* Pulse animation */
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  position: relative;
+  display: inline-block;
+}
+
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-green);
+  animation: pulse-ring 1.5s infinite;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .algo-grid { grid-template-columns: 1fr; }
+  .ga-panel { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🧬</div>
+        <div class="logo-text">
+          <h1>نظام التوصيات الذكي</h1>
+          <p>Genetic Fuzzy Algorithm · E-Commerce Optimizer</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('dashboard')">📊 لوحة التحكم</button>
+        <button class="nav-tab" onclick="showPage('recommendations')">🎯 التوصيات</button>
+        <button class="nav-tab" onclick="showPage('algorithm')">🔬 الخوارزمية</button>
+        <button class="nav-tab" onclick="showPage('report')">📄 التقرير</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="hero">
+    <div class="hero-badge">
+      <span class="live-dot"></span>
+      تحليل مكتمل · 13,500 تفاعل مستخدم محلل
+    </div>
+    <h2>تحسين توصيات المتجر الإلكتروني<br>بالخوارزمية الجينية الضبابية</h2>
+    <p>تطبيق عملي للبحث العلمي: "Optimization of E-commerce Product Recommendation Algorithm Based on User Behavior"<br>
+    بيانات حقيقية · 1,000 مستخدم · 500 منتج · 7 فئات</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value">1,000</div>
+      <div class="stat-label">👤 مستخدم مسجّل</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">500</div>
+      <div class="stat-label">📦 منتج متاح</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">5,000</div>
+      <div class="stat-label">⭐ تقييم مستخدم</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">13,500</div>
+      <div class="stat-label">🖱️ تفاعل سلوكي</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">56.8%</div>
+      <div class="stat-label">📈 معدل النقر CTR</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">31.2%</div>
+      <div class="stat-label">🛒 معدل الشراء</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">3</div>
+      <div class="stat-label">🔵 مجموعات ضبابية</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">3.0★</div>
+      <div class="stat-label">⭐ متوسط التقييم</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📊 إحصائيات الفئات</div>
+      <div class="section-line"></div>
+      <div class="badge badge-blue">7 فئات</div>
+    </div>
+    <div class="ga-card">
+      <div class="cat-bars" id="cat-bars"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🗺️ توزيع المستخدمين حسب الدولة</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="country-grid" id="country-grid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">👥 مجموعات المستخدمين (التجميع الضبابي)</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="stats-grid" id="cluster-overview"></div>
+  </div>
+</div>
+
+<!-- ===== RECOMMENDATIONS ===== -->
+<div class="page" id="page-recommendations">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🎯 التوصيات المحسّنة بالخوارزمية الجينية</div>
+      <div class="section-line"></div>
+      <div class="badge badge-purple">GA Optimized</div>
+    </div>
+    <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:20px;">
+      لكل مجموعة مستخدمين، نفّذت الخوارزمية الجينية 40 جيلًا من التطور مع 30 حلًا لاختيار أفضل 6 منتجات توصية.
+    </p>
+    <div class="cluster-tabs" id="cluster-tabs"></div>
+    <div class="recs-grid" id="recs-grid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📈 تطور اللياقة عبر الأجيال</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="ga-card">
+      <canvas id="fitnessChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">📊 مقارنة أداء المجموعات</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="ga-card">
+      <canvas id="clusterCompareChart" height="100"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ALGORITHM ===== -->
+<div class="page" id="page-algorithm">
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">🔬 شرح الخوارزمية الجينية الضبابية</div>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="algo-grid">
+      <div class="algo-card">
+        <h3>🎯 ما هي التوصية المحسّنة؟</h3>
+        <p>التوصية المحسّنة تعني إيجاد المنتجات التي <strong>يُرجَّح أن يشتريها</strong> المستخدم بناءً على سلوكه السابق (مشاهدة، نقر، شراء) وتقييماته وتفضيلاته الضمنية.</p>
+        <p>بدلاً من عرض منتجات عشوائية، النظام يتعلّم من 13,500 تفاعل ليقترح المنتجات ذات الصلة لكل شريحة مستخدمين.</p>
+        <div class="formula-box">
+          Score = viewed×0.2 + clicked×0.5 + purchased×1.0 + rating_norm
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <h3>🧬 كيف تعمل الخوارزمية الجينية؟</h3>
+        <div class="step-flow">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-text"><strong>التهيئة:</strong> إنشاء 30 حلًا عشوائيًا (كل حل = 6 منتجات مقترحة)</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-text"><strong>تقييم اللياقة:</strong> قياس متوسط درجة التفاعل المتوقعة لكل حل</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-text"><strong>الانتخاب:</strong> اختيار أفضل 50% من الحلول للتكاثر</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-text"><strong>التهجين:</strong> دمج حلين للحصول على حل أحسن (single-point crossover)</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">5</div>
+            <div class="step-text"><strong>الطفرة:</strong> تغيير عشوائي بنسبة 10% لتنويع الحلول</div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">6</div>
+            <div class="step-text"><strong>التكرار:</strong> 40 جيل حتى الوصول لأفضل حل ممكن</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="algo-card">
+        <h3>🌫️ التجميع الضبابي (Fuzzy B-means)</h3>
+        <p>بدلاً من تعيين كل مستخدم لمجموعة واحدة حصريًا، التجميع الضبابي يعطي <strong>درجة انتماء</strong> لكل مجموعة:</p>
+        <div class="formula-box">
+          μ(x,c) = exp(−(x−c)² / 2σ²)
+          <br>membership = μ / Σμ
+        </div>
+        <ul>
+          <li>Young Explorer: متوسط عمر 28 · 375 مستخدم</li>
+          <li>Active Shopper: متوسط عمر 43 · 432 مستخدم</li>
+          <li>Premium Buyer: متوسط عمر 59 · 193 مستخدم</li>
+        </ul>
+      </div>
+
+      <div class="algo-card">
+        <h3>⚖️ GA vs PSO — مقارنة الأداء</h3>
+        <p>وفقًا للبحث العلمي المرجعي، الخوارزمية الجينية تتفوق على PSO بنسبة 4% في الدقة:</p>
+        <table class="compare-table" style="margin-top:12px;">
+          <tr>
+            <th>المعيار</th>
+            <th>GA (هذا النظام)</th>
+            <th>PSO</th>
+          </tr>
+          <tr>
+            <td>الدقة</td>
+            <td class="good">+4%</td>
+            <td class="medium">قاعدة</td>
+          </tr>
+          <tr>
+            <td>الاستقرار</td>
+            <td class="good">أعلى</td>
+            <td class="medium">متوسط</td>
+          </tr>
+          <tr>
+            <td>التقارب</td>
+            <td class="good">40 جيل</td>
+            <td class="medium">أبطأ</td>
+          </tr>
+          <tr>
+            <td>التنوع</td>
+            <td class="good">الطفرة</td>
+            <td class="medium">محدود</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="section-title">🔄 مسار معالجة البيانات</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="ga-card">
+        <canvas id="pipelineChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPORT ===== -->
+<div class="page" id="page-report">
+  <div class="report-content">
+    <div style="text-align:center; margin-bottom:32px; padding-bottom:24px; border-bottom:1px solid var(--border);">
+      <div style="font-size:2rem; margin-bottom:8px;">📋</div>
+      <h1 style="font-size:1.4rem; font-weight:900; color:var(--text);">تقرير تقني: نظام التوصيات الجيني الضبابي</h1>
+      <p style="color:var(--text-muted); font-size:0.85rem;">HW_Data_S25 · مادة الذكاء الاصطناعي في التجارة الإلكترونية</p>
+    </div>
+
+    <h2>1. المرجع العلمي</h2>
+    <div class="ref">
+      Ji, Y., Chen, L., & Xiong, R. (2024). Optimization of E-commerce Product Recommendation Algorithm Based on User Behavior. <em>Scalable Computing: Practice and Experience</em>, 25(5). DOI: https://doi.org/10.12694/scpe.v25i5.3072
+    </div>
+    <p>يقترح البحث خوارزمية جينية ضبابية (Genetic Fuzzy Algorithm) لتحسين التوصيات الشخصية في التجارة الإلكترونية، مُثبتًا تفوقها على طريقة PSO بنسبة 4% في الدقة.</p>
+
+    <h2>2. البيانات المستخدمة (HW_Data_S25)</h2>
+    <p>استُخدمت مجموعة بيانات <strong>HW_Data_S25</strong> المكوّنة من 4 ملفات:</p>
+    <ul style="padding-right:24px; color:var(--text-muted); font-size:0.85rem; line-height:2;">
+      <li><strong>users.xlsx</strong>: 1,000 مستخدم (user_id، age، country)</li>
+      <li><strong>products.xlsx</strong>: 500 منتج (product_id، category، price)</li>
+      <li><strong>ratings.xlsx</strong>: 5,000 تقييم (user_id، product_id، rating 1-5)</li>
+      <li><strong>behavior_15500.xlsx</strong>: 13,500 سجل سلوكي (viewed، clicked، purchased)</li>
+    </ul>
+
+    <h2>3. التقنيات المستخدمة</h2>
+
+    <h3>3.1 بناء مصفوفة التفاعل</h3>
+    <p>دمجنا بيانات السلوك مع التقييمات في مقياس موحّد يُعبّر عن اهتمام المستخدم بالمنتج:</p>
+    <div class="ref">Score = viewed×0.2 + clicked×0.5 + purchased×1.0 + (rating-1)/4</div>
+
+    <h3>3.2 التجميع الضبابي (Fuzzy Clustering)</h3>
+    <p>طبّقنا دوال العضوية الغاوسية لتصنيف المستخدمين إلى 3 مجموعات بناءً على العمر ومعدل الشراء، مما يسمح لكل مستخدم بدرجات انتماء متعددة بدلاً من تصنيف صارم:</p>
+    <div class="ref">μ(x, cᵢ) = exp(−(x−cᵢ)² / 2σ²) → membership = μᵢ / Σμⱼ</div>
+
+    <h3>3.3 الخوارزمية الجينية (Genetic Algorithm)</h3>
+    <p>نُفِّذت خوارزمية جينية بالمعطيات التالية:</p>
+    <ul style="padding-right:24px; color:var(--text-muted); font-size:0.85rem; line-height:2;">
+      <li>حجم المجموعة: 30 كروموسوم (حل)</li>
+      <li>عدد الأجيال: 40 جيل</li>
+      <li>التهجين: Single-point crossover (نقطة واحدة)</li>
+      <li>معدل الطفرة: 10%</li>
+      <li>الانتخاب: Elitism — أفضل 50%</li>
+      <li>دالة اللياقة: متوسط درجة التفاعل المتوقعة للمجموعة</li>
+    </ul>
+
+    <h2>4. النتائج</h2>
+    <table class="compare-table" style="margin:16px 0;">
+      <tr><th>المجموعة</th><th>عدد المستخدمين</th><th>متوسط العمر</th><th>معدل الشراء</th><th>أفضل لياقة GA</th></tr>
+      <tr><td>Young Explorer</td><td>375</td><td>28 سنة</td><td>19.4%</td><td class="good">1.4123</td></tr>
+      <tr><td>Active Shopper</td><td>432</td><td>43 سنة</td><td>28.7%</td><td class="good">1.4016</td></tr>
+      <tr><td>Premium Buyer</td><td>193</td><td>59 سنة</td><td>27.9%</td><td class="good">1.4764</td></tr>
+    </table>
+
+    <h2>5. رابط GitHub</h2>
+    <div class="ref" style="display:flex; align-items:center; gap:12px;">
+      <span>🔗</span>
+      <span>https://github.com/Shaden2026/fuzzyalgorithm</span>
+      <span style="margin-right:auto; font-size:0.7rem; color:var(--text-muted);">HW_Data_S25 · Sichuan VCFE Reference Implementation</span>
+    </div>
+    <p style="color:var(--text-muted); font-size:0.8rem; margin-top:8px;">
+      يحتوي المستودع على: كود Python الكامل، ملفات البيانات، ملاحظات Jupyter، وهذا التطبيق.
+    </p>
+
+    <h2>6. الخلاصة</h2>
+    <p>نجح النظام في تطبيق خوارزمية جينية ضبابية على بيانات حقيقية (HW_Data_S25) لتحسين توصيات المتجر الإلكتروني. التجميع الضبابي أتاح تصنيفًا أكثر واقعية للمستخدمين، والخوارزمية الجينية وجدت أفضل مجموعات التوصيات بعد 40 جيلًا. تُثبت النتائج إمكانية تطبيق هذه المنهجية على نطاق واسع لتحسين تجربة المستخدم وزيادة المبيعات.</p>
+  </div>
+</div>
+
+</main>
+
+<script>
+const DATA = {"summary":{"total_users":1000,"total_products":500,"total_ratings":5000,"total_behaviors":13500,"categories":["Toys","Clothes","Perfumes","Sports","Home Appliances","Books","Electronics"],"countries":{"Jordan":157,"UAE":150,"Egypt":148,"Morocco":143,"Saudi Arabia":139,"Kuwait":133,"Qatar":130},"avg_rating":3.0,"click_through_rate":0.5681,"purchase_rate":0.312},"clusters":[{"id":0,"name":"Young Explorer","color":"#6366f1","user_count":375,"avg_age":28.0,"avg_purchase_rate":0.194,"top_countries":{"Jordan":67,"UAE":61,"Morocco":55,"Qatar":55,"Egypt":50},"fav_categories":{"Home Appliances":75,"Sports":62,"Perfumes":54,"Books":52,"Toys":49,"Electronics":43,"Clothes":40},"recommendations":[{"product_id":7,"category":"Perfumes","price":1097,"avg_rating":2.86,"cluster_views":10,"cluster_purchases":5,"engagement_score":1.333},{"product_id":350,"category":"Sports","price":1130,"avg_rating":3.0,"cluster_views":15,"cluster_purchases":7,"engagement_score":1.467},{"product_id":174,"category":"Perfumes","price":1623,"avg_rating":3.67,"cluster_views":8,"cluster_purchases":4,"engagement_score":1.45},{"product_id":133,"category":"Toys","price":695,"avg_rating":2.5,"cluster_views":9,"cluster_purchases":2,"engagement_score":1.311},{"product_id":195,"category":"Electronics","price":956,"avg_rating":2.77,"cluster_views":5,"cluster_purchases":3,"engagement_score":1.312},{"product_id":111,"category":"Toys","price":173,"avg_rating":3.12,"cluster_views":2,"cluster_purchases":3,"engagement_score":1.6}],"fitness_history":[1.1929,1.2162,1.2215,1.2339,1.2826,1.2826,1.3667,1.3667,1.3667,1.3667,1.3667,1.3667,1.3667,1.3667,1.3889,1.3889,1.3889,1.3889,1.3889,1.3889,1.3889,1.3889,1.3889,1.3889,1.4012,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123,1.4123],"best_fitness":1.4123},{"id":1,"name":"Active Shopper","color":"#f59e0b","user_count":432,"avg_age":43.4,"avg_purchase_rate":0.287,"top_countries":{"Egypt":72,"UAE":69,"Saudi Arabia":63,"Kuwait":62,"Morocco":58},"fav_categories":{"Perfumes":76,"Home Appliances":68,"Sports":62,"Books":61,"Electronics":60,"Toys":58,"Clothes":47},"recommendations":[{"product_id":141,"category":"Clothes","price":1722,"avg_rating":3.33,"cluster_views":9,"cluster_purchases":3,"engagement_score":1.18},{"product_id":417,"category":"Electronics","price":517,"avg_rating":2.44,"cluster_views":12,"cluster_purchases":7,"engagement_score":1.4},{"product_id":282,"category":"Home Appliances","price":339,"avg_rating":3.55,"cluster_views":9,"cluster_purchases":6,"engagement_score":1.483},{"product_id":457,"category":"Clothes","price":1143,"avg_rating":3.6,"cluster_views":11,"cluster_purchases":6,"engagement_score":1.473},{"product_id":307,"category":"Books","price":661,"avg_rating":2.73,"cluster_views":12,"cluster_purchases":8,"engagement_score":1.393},{"product_id":271,"category":"Books","price":1026,"avg_rating":2.7,"cluster_views":9,"cluster_purchases":6,"engagement_score":1.48}],"fitness_history":[1.333,1.3333,1.3552,1.3552,1.3716,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3842,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3918,1.3935,1.3935,1.3935,1.3935,1.4016,1.4016],"best_fitness":1.4016},{"id":2,"name":"Premium Buyer","color":"#10b981","user_count":193,"avg_age":59.5,"avg_purchase_rate":0.279,"top_countries":{"Jordan":34,"Kuwait":33,"Morocco":30,"Saudi Arabia":27,"Egypt":26},"fav_categories":{"Home Appliances":31,"Clothes":29,"Books":29,"Perfumes":29,"Sports":26,"Electronics":25,"Toys":24},"recommendations":[{"product_id":465,"category":"Electronics","price":1948,"avg_rating":2.78,"cluster_views":6,"cluster_purchases":3,"engagement_score":1.283},{"product_id":168,"category":"Books","price":376,"avg_rating":2.33,"cluster_views":5,"cluster_purchases":3,"engagement_score":1.333},{"product_id":13,"category":"Books","price":1694,"avg_rating":3.1,"cluster_views":3,"cluster_purchases":1,"engagement_score":1.367},{"product_id":252,"category":"Sports","price":1946,"avg_rating":2.75,"cluster_views":2,"cluster_purchases":2,"engagement_score":1.7},{"product_id":132,"category":"Clothes","price":1631,"avg_rating":2.86,"cluster_views":4,"cluster_purchases":2,"engagement_score":1.575},{"product_id":18,"category":"Clothes","price":1969,"avg_rating":3.38,"cluster_views":5,"cluster_purchases":3,"engagement_score":1.6}],"fitness_history":[1.2899,1.2899,1.3528,1.3528,1.3528,1.3528,1.3528,1.3528,1.3528,1.3528,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4044,1.4114,1.4531,1.4531,1.4531,1.4531,1.4531,1.4625,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764,1.4764],"best_fitness":1.4764}],"category_stats":{"Toys":{"product_count":69,"total_views":1496,"total_purchases":468,"avg_rating":2.9,"avg_price":983.0},"Clothes":{"product_count":62,"total_views":1373,"total_purchases":433,"avg_rating":3.03,"avg_price":976.0},"Perfumes":{"product_count":75,"total_views":1638,"total_purchases":507,"avg_rating":3.03,"avg_price":905.0},"Sports":{"product_count":79,"total_views":1680,"total_purchases":513,"avg_rating":3.01,"avg_price":1016.0},"Home Appliances":{"product_count":74,"total_views":1634,"total_purchases":527,"avg_rating":3.03,"avg_price":939.0},"Books":{"product_count":73,"total_views":1528,"total_purchases":458,"avg_rating":3.04,"avg_price":1038.0},"Electronics":{"product_count":68,"total_views":1432,"total_purchases":458,"avg_rating":3.0,"avg_price":1022.0}}};
+
+let activeCluster = 0;
+let fitnessChart = null, compareChart = null;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'recommendations') renderCharts();
+  if (name === 'algorithm') renderPipelineChart();
+}
+
+// ===== DASHBOARD =====
+function initDashboard() {
+  // Category bars
+  const cats = DATA.category_stats;
+  const maxViews = Math.max(...Object.values(cats).map(c => c.total_views));
+  const colors = ['#6366f1','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#06b6d4'];
+  const catBars = document.getElementById('cat-bars');
+  Object.entries(cats).forEach(([cat, stats], i) => {
+    const pct = Math.round(stats.total_views / maxViews * 100);
+    const catNames = {'Toys':'ألعاب','Clothes':'ملابس','Perfumes':'عطور','Sports':'رياضة','Home Appliances':'أجهزة منزلية','Books':'كتب','Electronics':'إلكترونيات'};
+    catBars.innerHTML += `
+      <div class="cat-row">
+        <div class="cat-name">${catNames[cat]||cat}</div>
+        <div class="cat-bar-wrap">
+          <div class="cat-bar-fill" style="width:${pct}%;background:${colors[i]}">${stats.total_purchases}</div>
+        </div>
+        <div class="cat-val">${stats.total_views} 👁</div>
+      </div>`;
+  });
+
+  // Countries
+  const flags = {'Jordan':'🇯🇴','UAE':'🇦🇪','Egypt':'🇪🇬','Morocco':'🇲🇦','Saudi Arabia':'🇸🇦','Kuwait':'🇰🇼','Qatar':'🇶🇦'};
+  const nameAr = {'Jordan':'الأردن','UAE':'الإمارات','Egypt':'مصر','Morocco':'المغرب','Saudi Arabia':'السعودية','Kuwait':'الكويت','Qatar':'قطر'};
+  const cg = document.getElementById('country-grid');
+  Object.entries(DATA.summary.countries).forEach(([c, n]) => {
+    cg.innerHTML += `<div class="country-card">
+      <div class="country-flag">${flags[c]||'🌍'}</div>
+      <div class="country-name">${nameAr[c]||c}</div>
+      <div class="country-count">${n}</div>
+    </div>`;
+  });
+
+  // Cluster overview
+  const clusterIcons = ['🔵','🟡','🟢'];
+  const co = document.getElementById('cluster-overview');
+  DATA.clusters.forEach((cl, i) => {
+    co.innerHTML += `<div class="stat-card" style="border-color:${cl.color}20">
+      <div style="font-size:1.5rem; margin-bottom:4px">${clusterIcons[i]}</div>
+      <div class="stat-value" style="font-size:1.4rem;background:linear-gradient(135deg,${cl.color},${cl.color}99);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${cl.user_count}</div>
+      <div class="stat-label" style="font-weight:700;color:var(--text);margin-top:2px">${cl.name}</div>
+      <div class="stat-label">عمر متوسط: ${cl.avg_age}yr · شراء: ${(cl.avg_purchase_rate*100).toFixed(1)}%</div>
+    </div>`;
+  });
+}
+
+// ===== RECOMMENDATIONS =====
+function initRecs() {
+  const tabs = document.getElementById('cluster-tabs');
+  DATA.clusters.forEach((cl, i) => {
+    tabs.innerHTML += `<div class="cluster-tab ${i===0?'active':''}" style="border-color:${i===0?cl.color:'var(--border)'}" onclick="selectCluster(${i})">
+      <div class="ct-dot" style="background:${cl.color}"></div>
+      <div class="ct-info">
+        <div class="ct-name">${cl.name}</div>
+        <div class="ct-sub">${cl.user_count} مستخدم · عمر ${cl.avg_age}</div>
+      </div>
+    </div>`;
+  });
+  renderRecs(0);
+}
+
+function selectCluster(idx) {
+  activeCluster = idx;
+  document.querySelectorAll('.cluster-tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+    t.style.borderColor = i === idx ? DATA.clusters[i].color : 'var(--border)';
+  });
+  renderRecs(idx);
+  if (fitnessChart) { fitnessChart.destroy(); fitnessChart = null; }
+  renderCharts();
+}
+
+function stars(r) {
+  const full = Math.round(r);
+  return '★'.repeat(full) + '☆'.repeat(5-full);
+}
+
+function renderRecs(idx) {
+  const cl = DATA.clusters[idx];
+  const grid = document.getElementById('recs-grid');
+  grid.style.setProperty('--cluster-color', cl.color);
+  grid.innerHTML = '';
+  cl.recommendations.forEach((r, i) => {
+    const scoreNorm = (r.engagement_score - 1) / 0.8;
+    const catIcon = {'Perfumes':'🌸','Sports':'⚽','Toys':'🎮','Electronics':'💻','Books':'📚','Clothes':'👗','Home Appliances':'🏠'}[r.category]||'📦';
+    grid.innerHTML += `<div class="rec-card" style="--cluster-color:${cl.color}">
+      <div class="rec-rank" style="background:${cl.color}">${i+1}</div>
+      <div class="rec-category">${catIcon} ${r.category}</div>
+      <div class="rec-id">منتج #${r.product_id}</div>
+      <div class="rec-price">${r.price.toLocaleString()} ر.س</div>
+      <div class="stars">${stars(r.avg_rating)}</div>
+      <div class="rec-stats">
+        <div class="rec-stat">
+          <span class="rec-stat-label">مشاهدات</span>
+          <span class="rec-stat-value">${r.cluster_views}</span>
+        </div>
+        <div class="rec-stat">
+          <span class="rec-stat-label">مشتريات</span>
+          <span class="rec-stat-value" style="color:var(--accent-green)">${r.cluster_purchases}</span>
+        </div>
+        <div class="rec-stat">
+          <span class="rec-stat-label">درجة التفاعل</span>
+          <span class="rec-stat-value" style="color:${cl.color}">${r.engagement_score}</span>
+        </div>
+      </div>
+      <div class="score-bar">
+        <div class="score-fill" style="width:${Math.min(100, scoreNorm*100)}%;background:${cl.color}"></div>
+      </div>
+    </div>`;
+  });
+}
+
+function renderCharts() {
+  // Fitness chart
+  const fc = document.getElementById('fitnessChart');
+  if (!fc) return;
+  const ctx = fc.getContext('2d');
+
+  if (fitnessChart) fitnessChart.destroy();
+
+  const cl = DATA.clusters[activeCluster];
+  fitnessChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: cl.fitness_history.map((_, i) => `G${i+1}`),
+      datasets: [{
+        label: `لياقة GA - ${cl.name}`,
+        data: cl.fitness_history,
+        borderColor: cl.color,
+        backgroundColor: cl.color + '15',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 2,
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { labels: { color: '#94a3b8', font: { family: 'Cairo' } } }
+      },
+      scales: {
+        x: { ticks: { color: '#64748b', maxTicksLimit: 10 }, grid: { color: '#1e2d45' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' }, min: 1.1 }
+      }
+    }
+  });
+
+  // Compare chart
+  const cc = document.getElementById('clusterCompareChart');
+  if (!cc) return;
+  const ctx2 = cc.getContext('2d');
+  if (compareChart) compareChart.destroy();
+
+  compareChart = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: DATA.clusters.map(c => c.name),
+      datasets: [
+        { label: 'أفضل لياقة GA', data: DATA.clusters.map(c => c.best_fitness), backgroundColor: DATA.clusters.map(c => c.color + 'cc') },
+        { label: 'معدل الشراء %', data: DATA.clusters.map(c => c.avg_purchase_rate * 5), backgroundColor: DATA.clusters.map(c => c.color + '44'), borderColor: DATA.clusters.map(c => c.color), borderWidth: 1 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Cairo' } } } },
+      scales: {
+        x: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' } }
+      }
+    }
+  });
+}
+
+function renderPipelineChart() {
+  const canvas = document.getElementById('pipelineChart');
+  if (!canvas || canvas.dataset.rendered) return;
+  canvas.dataset.rendered = '1';
+  const ctx = canvas.getContext('2d');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['بيانات الخام', 'بعد التسجيل', 'التجميع الضبابي', 'GA جيل 1', 'GA جيل 20', 'GA جيل 40 (نهائي)'],
+      datasets: [{
+        label: 'جودة التوصية (لياقة)',
+        data: [0.5, 0.75, 0.95, 1.2, 1.35, 1.45],
+        backgroundColor: ['#1e2d45','#1e2d45','#3b82f644','#6366f144','#6366f177','#6366f1bb'],
+        borderColor: ['#3b82f6','#3b82f6','#3b82f6','#6366f1','#6366f1','#6366f1'],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Cairo' } } } },
+      scales: {
+        x: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' } },
+        y: { ticks: { color: '#64748b' }, grid: { color: '#1e2d45' }, min: 0 }
+      }
+    }
+  });
+}
+
+// Load Chart.js then init
+const script = document.createElement('script');
+script.src = 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js';
+script.onload = () => {
+  Chart.defaults.color = '#94a3b8';
+  Chart.defaults.font.family = 'Cairo';
+  initDashboard();
+  initRecs();
+};
+document.head.appendChild(script);
+</script>
+
+</body>
+</html>

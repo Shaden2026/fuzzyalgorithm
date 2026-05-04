@@ -1,0 +1,451 @@
+{
+  "summary": {
+    "total_users": 1000,
+    "total_products": 500,
+    "total_ratings": 5000,
+    "total_behaviors": 13500,
+    "categories": [
+      "Toys",
+      "Clothes",
+      "Perfumes",
+      "Sports",
+      "Home Appliances",
+      "Books",
+      "Electronics"
+    ],
+    "countries": {
+      "Jordan": 157,
+      "UAE": 150,
+      "Egypt": 148,
+      "Morocco": 143,
+      "Saudi Arabia": 139,
+      "Kuwait": 133,
+      "Qatar": 130
+    },
+    "avg_rating": 3.0,
+    "click_through_rate": 0.5681,
+    "purchase_rate": 0.312
+  },
+  "clusters": [
+    {
+      "id": 0,
+      "name": "Young Explorer",
+      "color": "#6366f1",
+      "user_count": 375,
+      "avg_age": 28.0,
+      "avg_purchase_rate": 0.194,
+      "top_countries": {
+        "Jordan": 67,
+        "UAE": 61,
+        "Morocco": 55,
+        "Qatar": 55,
+        "Egypt": 50
+      },
+      "fav_categories": {
+        "Home Appliances": 75,
+        "Sports": 62,
+        "Perfumes": 54,
+        "Books": 52,
+        "Toys": 49,
+        "Electronics": 43,
+        "Clothes": 40
+      },
+      "recommendations": [
+        {
+          "product_id": 248,
+          "category": "Electronics",
+          "price": 1300,
+          "avg_rating": 3.19,
+          "cluster_views": 12,
+          "cluster_purchases": 4,
+          "engagement_score": 1.193
+        },
+        {
+          "product_id": 234,
+          "category": "Clothes",
+          "price": 1298,
+          "avg_rating": 3.6,
+          "cluster_views": 6,
+          "cluster_purchases": 4,
+          "engagement_score": 1.405
+        },
+        {
+          "product_id": 113,
+          "category": "Books",
+          "price": 1373,
+          "avg_rating": 3.11,
+          "cluster_views": 6,
+          "cluster_purchases": 4,
+          "engagement_score": 1.386
+        },
+        {
+          "product_id": 350,
+          "category": "Sports",
+          "price": 1130,
+          "avg_rating": 3.0,
+          "cluster_views": 15,
+          "cluster_purchases": 7,
+          "engagement_score": 1.467
+        },
+        {
+          "product_id": 453,
+          "category": "Sports",
+          "price": 1347,
+          "avg_rating": 3.89,
+          "cluster_views": 13,
+          "cluster_purchases": 3,
+          "engagement_score": 1.173
+        },
+        {
+          "product_id": 478,
+          "category": "Toys",
+          "price": 1158,
+          "avg_rating": 2.42,
+          "cluster_views": 7,
+          "cluster_purchases": 4,
+          "engagement_score": 1.363
+        }
+      ],
+      "fitness_history": [
+        1.2122,
+        1.2122,
+        1.222,
+        1.222,
+        1.2372,
+        1.2372,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.2686,
+        1.3132,
+        1.3132,
+        1.3132,
+        1.3132,
+        1.3132,
+        1.3132,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331,
+        1.331
+      ],
+      "best_fitness": 1.331
+    },
+    {
+      "id": 1,
+      "name": "Active Shopper",
+      "color": "#f59e0b",
+      "user_count": 432,
+      "avg_age": 43.4,
+      "avg_purchase_rate": 0.287,
+      "top_countries": {
+        "Egypt": 72,
+        "UAE": 69,
+        "Saudi Arabia": 63,
+        "Kuwait": 62,
+        "Morocco": 58
+      },
+      "fav_categories": {
+        "Perfumes": 76,
+        "Home Appliances": 68,
+        "Sports": 62,
+        "Books": 61,
+        "Electronics": 60,
+        "Toys": 58,
+        "Clothes": 47
+      },
+      "recommendations": [
+        {
+          "product_id": 296,
+          "category": "Electronics",
+          "price": 1315,
+          "avg_rating": 2.86,
+          "cluster_views": 10,
+          "cluster_purchases": 7,
+          "engagement_score": 1.423
+        },
+        {
+          "product_id": 412,
+          "category": "Home Appliances",
+          "price": 392,
+          "avg_rating": 3.0,
+          "cluster_views": 8,
+          "cluster_purchases": 6,
+          "engagement_score": 1.464
+        },
+        {
+          "product_id": 248,
+          "category": "Electronics",
+          "price": 1300,
+          "avg_rating": 3.19,
+          "cluster_views": 6,
+          "cluster_purchases": 4,
+          "engagement_score": 1.525
+        },
+        {
+          "product_id": 497,
+          "category": "Books",
+          "price": 1944,
+          "avg_rating": 3.45,
+          "cluster_views": 8,
+          "cluster_purchases": 5,
+          "engagement_score": 1.4
+        },
+        {
+          "product_id": 434,
+          "category": "Books",
+          "price": 1263,
+          "avg_rating": 3.27,
+          "cluster_views": 14,
+          "cluster_purchases": 6,
+          "engagement_score": 1.32
+        },
+        {
+          "product_id": 119,
+          "category": "Sports",
+          "price": 1079,
+          "avg_rating": 2.83,
+          "cluster_views": 7,
+          "cluster_purchases": 6,
+          "engagement_score": 1.544
+        }
+      ],
+      "fitness_history": [
+        1.31,
+        1.31,
+        1.3299,
+        1.3474,
+        1.3474,
+        1.3811,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4082,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.4305,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446,
+        1.446
+      ],
+      "best_fitness": 1.446
+    },
+    {
+      "id": 2,
+      "name": "Premium Buyer",
+      "color": "#10b981",
+      "user_count": 193,
+      "avg_age": 59.5,
+      "avg_purchase_rate": 0.279,
+      "top_countries": {
+        "Jordan": 34,
+        "Kuwait": 33,
+        "Morocco": 30,
+        "Saudi Arabia": 27,
+        "Egypt": 26
+      },
+      "fav_categories": {
+        "Home Appliances": 31,
+        "Clothes": 29,
+        "Books": 29,
+        "Perfumes": 29,
+        "Sports": 26,
+        "Electronics": 25,
+        "Toys": 24
+      },
+      "recommendations": [
+        {
+          "product_id": 56,
+          "category": "Toys",
+          "price": 73,
+          "avg_rating": 2.17,
+          "cluster_views": 1,
+          "cluster_purchases": 1,
+          "engagement_score": 1.35
+        },
+        {
+          "product_id": 173,
+          "category": "Home Appliances",
+          "price": 1167,
+          "avg_rating": 4.33,
+          "cluster_views": 6,
+          "cluster_purchases": 4,
+          "engagement_score": 1.533
+        },
+        {
+          "product_id": 222,
+          "category": "Perfumes",
+          "price": 1193,
+          "avg_rating": 3.33,
+          "cluster_views": 3,
+          "cluster_purchases": 3,
+          "engagement_score": 1.65
+        },
+        {
+          "product_id": 18,
+          "category": "Clothes",
+          "price": 1969,
+          "avg_rating": 3.38,
+          "cluster_views": 5,
+          "cluster_purchases": 3,
+          "engagement_score": 1.6
+        },
+        {
+          "product_id": 223,
+          "category": "Sports",
+          "price": 1969,
+          "avg_rating": 2.71,
+          "cluster_views": 8,
+          "cluster_purchases": 3,
+          "engagement_score": 1.21
+        },
+        {
+          "product_id": 363,
+          "category": "Electronics",
+          "price": 826,
+          "avg_rating": 3.78,
+          "cluster_views": 6,
+          "cluster_purchases": 5,
+          "engagement_score": 1.671
+        }
+      ],
+      "fitness_history": [
+        1.308,
+        1.308,
+        1.341,
+        1.3923,
+        1.3923,
+        1.3923,
+        1.4917,
+        1.4917,
+        1.4917,
+        1.4917,
+        1.4917,
+        1.4917,
+        1.4917,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025,
+        1.5025
+      ],
+      "best_fitness": 1.5025
+    }
+  ],
+  "category_stats": {
+    "Toys": {
+      "product_count": 69,
+      "total_views": 1496,
+      "total_purchases": 468,
+      "avg_rating": 2.9,
+      "avg_price": 983.0
+    },
+    "Clothes": {
+      "product_count": 62,
+      "total_views": 1373,
+      "total_purchases": 433,
+      "avg_rating": 3.03,
+      "avg_price": 976.0
+    },
+    "Perfumes": {
+      "product_count": 75,
+      "total_views": 1638,
+      "total_purchases": 507,
+      "avg_rating": 3.03,
+      "avg_price": 905.0
+    },
+    "Sports": {
+      "product_count": 79,
+      "total_views": 1680,
+      "total_purchases": 513,
+      "avg_rating": 3.01,
+      "avg_price": 1016.0
+    },
+    "Home Appliances": {
+      "product_count": 74,
+      "total_views": 1634,
+      "total_purchases": 527,
+      "avg_rating": 3.03,
+      "avg_price": 939.0
+    },
+    "Books": {
+      "product_count": 73,
+      "total_views": 1528,
+      "total_purchases": 458,
+      "avg_rating": 3.04,
+      "avg_price": 1038.0
+    },
+    "Electronics": {
+      "product_count": 68,
+      "total_views": 1432,
+      "total_purchases": 458,
+      "avg_rating": 3.0,
+      "avg_price": 1022.0
+    }
+  }
+}
